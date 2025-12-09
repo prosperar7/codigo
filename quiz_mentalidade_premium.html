@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Descubra Seu Nível de Mentalidade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-section {
+            display: none;
+        }
+
+        .quiz-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-prev {
+            background: #e0e0e0;
+            color: #333;
+            max-width: 150px;
+        }
+
+        .btn-prev:hover {
+            background: #d0d0d0;
+        }
+
+        /* RESULTADO */
+        .resultado {
+            display: none;
+            text-align: center;
+        }
+
+        .resultado.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 60px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .score-description {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .emotional-message {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-size: 18px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .emotional-message strong {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .reality-check {
+            background: #fffbea;
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .reality-check h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .reality-check p {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .improvements {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .improvements h3 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .improvement-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .improvement-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .improvement-item p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-ebook {
+            background: linear-gradient(135deg, #ff3366, #ff0033);
+            color: white;
+            padding: 25px 50px;
+            font-size: 22px;
+            border-radius: 15px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(255, 0, 51, 0.4);
+            animation: pulse 2s infinite;
+            border: none;
+            cursor: pointer;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 10px 30px rgba(255, 0, 51, 0.4); 
+            }
+            50% { 
+                transform: scale(1.05); 
+                box-shadow: 0 15px 40px rgba(255, 0, 51, 0.6); 
+            }
+        }
+
+        .btn-ebook:hover {
+            transform: scale(1.08) !important;
+            box-shadow: 0 20px 50px rgba(255, 0, 51, 0.8) !important;
+            animation: none;
+        }
+
+        .urgency-message {
+            color: #ff3366;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 15px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.7; }
+        }
+
+        .loss-warning {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .counter {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- QUIZ -->
+        <div id="quizContainer">
+            <div class="header">
+                <h1>🎯 Descubra Seu Nível de Mentalidade</h1>
+                <p>Responda 10 perguntas e receba um relatório que pode mudar sua vida</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="counter" id="counter"></div>
+
+            <!-- QUESTÕES -->
+            <div class="quiz-section active" id="q1">
+                <div class="question">1. Quando você acorda, o que você sente?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q1', 10)">Esperança e energia para o dia</div>
+                    <div class="option" onclick="selectOption(this, 'q1', 5)">Mais ou menos ok, é rotina</div>
+                    <div class="option" onclick="selectOption(this, 'q1', 0)">Medo e falta de propósito</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q2">
+                <div class="question">2. Quando vê alguém rico ou bem-sucedido, você...</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q2', 10)">Pensa: como posso fazer igual?</div>
+                    <div class="option" onclick="selectOption(this, 'q2', 5)">Acha interessante mas segue sua vida</div>
+                    <div class="option" onclick="selectOption(this, 'q2', 0)">Julga ou acha que ele teve sorte</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q3">
+                <div class="question">3. Como você lida com fracassos e erros?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q3', 10)">Aprendo e tento de novo mais inteligente</div>
+                    <div class="option" onclick="selectOption(this, 'q3', 5)">Fico mal mas depois esqueço</div>
+                    <div class="option" onclick="selectOption(this, 'q3', 0)">Desisto ou culpo circunstâncias</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q4">
+                <div class="question">4. Você lê livros ou consome conteúdo de aprendizado?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q4', 10)">Sim, regularmente (2+ horas/semana)</div>
+                    <div class="option" onclick="selectOption(this, 'q4', 5)">Às vezes, quando tenho tempo</div>
+                    <div class="option" onclick="selectOption(this, 'q4', 0)">Nunca, acho perda de tempo</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q5">
+                <div class="question">5. Qual é seu maior sonho nos próximos 5 anos?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q5', 10)">Tenho um sonho claro e trabalho por ele</div>
+                    <div class="option" onclick="selectOption(this, 'q5', 5)">Tenho uma ideia vaga de onde quero chegar</div>
+                    <div class="option" onclick="selectOption(this, 'q5', 0)">Não tenho sonho específico</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q6">
+                <div class="question">6. Quando você quer algo difícil, você...</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q6', 10)">Planeja e executa passo a passo</div>
+                    <div class="option" onclick="selectOption(this, 'q6', 5)">Tenta, mas desiste se ficar difícil</div>
+                    <div class="option" onclick="selectOption(this, 'q6', 0)">Espera que as coisas caiam do céu</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q7">
+                <div class="question">7. Como você vê seu futuro financeiro?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q7', 10)">Será muito melhor que hoje, estou certo</div>
+                    <div class="option" onclick="selectOption(this, 'q7', 5)">Talvez melhore, mas não tenho certeza</div>
+                    <div class="option" onclick="selectOption(this, 'q7', 0)">Provavelmente pior ou igual</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q8">
+                <div class="question">8. Você aproveita feedback e críticas?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q8', 10)">Sim, procuro crescer com elas</div>
+                    <div class="option" onclick="selectOption(this, 'q8', 5)">Às vezes, depende de quem crítica</div>
+                    <div class="option" onclick="selectOption(this, 'q8', 0)">Não, fico ofendido ou ignoro</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q9">
+                <div class="question">9. Como você gasta seu tempo livre?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q9', 10)">Aprendizado, hobbies produtivos, amigos</div>
+                    <div class="option" onclick="selectOption(this, 'q9', 5)">Mix de produtivo e redes sociais</div>
+                    <div class="option" onclick="selectOption(this, 'q9', 0)">Principalmente na frente de telas</div>
+                </div>
+            </div>
+
+            <div class="quiz-section" id="q10">
+                <div class="question">10. Você está satisfeito com sua vida agora?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q10', 0)">Sim, estou feliz como estou</div>
+                    <div class="option" onclick="selectOption(this, 'q10', 5)">Mais ou menos, poderia melhorar</div>
+                    <div class="option" onclick="selectOption(this, 'q10', 10)">Não, quero muito mais</div>
+                </div>
+            </div>
+
+            <div class="buttons" id="buttons">
+                <button class="btn-prev" onclick="prevQuestion()" style="display:none" id="btnPrev">← Anterior</button>
+                <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>Próxima →</button>
+            </div>
+        </div>
+
+        <!-- RESULTADO -->
+        <div id="resultContainer" class="resultado">
+            <div class="emotional-message" id="emotionalMessage"></div>
+
+            <div class="reality-check" id="realityCheck"></div>
+
+            <div class="improvements" id="improvementsSection">
+                <h3>📊 O que você precisa URGENTEMENTE melhorar:</h3>
+                <div id="improvementsList"></div>
+            </div>
+
+            <p style="color: #666; margin-bottom: 25px; font-size: 15px; line-height: 1.6;">
+                Você agora sabe onde está e o que precisa melhorar.<br>
+                <strong>O ebook abaixo é o guia completo que vai te levar do ponto A para o ponto B.</strong><br><br>
+                Comece hoje. Sua vida depende das decisões que você tomar NOS PRÓXIMOS 7 DIAS.
+            </p>
+
+            <button class="btn-ebook" onclick="abrirEbook()">
+                🚀 ACESSAR O EBOOK - COMEÇAR SUA JORNADA
+            </button>
+
+            <div class="urgency-message">
+                ⏰ Este é o momento. Comece hoje.
+            </div>
+
+            <button class="btn-restart" onclick="restartQuiz()" style="margin-top: 30px;">↻ Refazer Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        let scores = {
+            q1: 0, q2: 0, q3: 0, q4: 0, q5: 0,
+            q6: 0, q7: 0, q8: 0, q9: 0, q10: 0
+        };
+
+        let currentQuestion = 1;
+        const totalQuestions = 10;
+
+        function selectOption(element, questionId, score) {
+            document.querySelectorAll(`#${questionId} .option`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            scores[questionId] = score;
+
+            document.getElementById('btnNext').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                document.getElementById(`q${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`q${currentQuestion}`).classList.add('active');
+                updateProgress();
+                updateButtons();
+                window.scrollTo(0, 0);
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 1) {
+                document.getElementById(`q${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`q${currentQuestion}`).classList.add('active');
+                updateProgress();
+                updateButtons();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function updateProgress() {
+            const percent = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('counter').textContent = `Pergunta ${currentQuestion} de ${totalQuestions}`;
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('btnPrev');
+            const nextBtn = document.getElementById('btnNext');
+            
+            if (currentQuestion > 1) {
+                prevBtn.style.display = 'block';
+            } else {
+                prevBtn.style.display = 'none';
+            }
+
+            nextBtn.textContent = currentQuestion === totalQuestions ? 'Ver Resultado →' : 'Próxima →';
+            nextBtn.disabled = scores[`q${currentQuestion}`] === 0;
+        }
+
+        function showResult() {
+            const total = Object.values(scores).reduce((a, b) => a + b, 0);
+            
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultContainer').classList.add('active');
+
+            let title, description, emotionalMessage, reality, improvements = [];
+
+            if (total >= 85) {
+                title = '🔥 MENTALIDADE DE DESTINADO';
+                emotionalMessage = '<strong>Você é uma pessoa rara.</strong><br>Você tem fé. Você tem disciplina. Você tem vontade.<br><br>Mas há UMA coisa que está faltando:<br>Um PLANO CLARO e comprovado de como transformar tudo isso em REALIDADE.';
+                reality = 'Pessoas com sua mentalidade que seguem um plano crescem 10x mais rápido. O ebook é esse plano.';
+                improvements = [
+                    { titulo: '✅ Seu Diferencial', texto: 'Você já tem a mentalidade. 80% das pessoas não tem.' },
+                    { titulo: '🎯 Próximo Nível', texto: 'Um plano de 7 anos passo a passo. Sem tentativa e erro.' },
+                    { titulo: '🚀 Resultado', texto: 'Sua vida continua boa... ou se torna EXTRAORDINÁRIA.' }
+                ];
+            } else if (total >= 60) {
+                title = '⭐ VOCÊ ESTÁ NO CAMINHO CERTO';
+                emotionalMessage = '<strong>Você QUER mais. Você ACREDITA que é possível.</strong><br><br>Mas está meio preso porque não sabe exatamente COMO.<br><br>Você não precisa de mais motivação. Você precisa de um MAPA claro.';
+                reality = 'A diferença entre quem chega e quem desiste não é talento. É CONHECIMENTO do caminho. O ebook é esse conhecimento.';
+                improvements = [
+                    { titulo: '✅ Você tem', texto: 'Vontade e potencial. Isso já é 50% do caminho.' },
+                    { titulo: '❌ Você precisa', texto: 'De um plano claro e alguém que já fez o caminho.' },
+                    { titulo: '🎯 Resultado', texto: 'Deixar de caminhar no escuro e finalmente VER a direção.' }
+                ];
+            } else if (total >= 30) {
+                title = '⚠️ VOCÊ ESTÁ NA ENCRUZILHADA';
+                emotionalMessage = '<strong>Há duas vidas possíveis daqui para frente:</strong><br><br>Vida A: Continua como está. Seguro. Previsível.<br>Vida B: Segue seu sonho. Desconfortável no início. Extraordinária depois.<br><br>Você está decidindo AGORA qual vai ser.';
+                reality = 'A maioria das pessoas fica na encruzilhada por anos. Os que conseguem saem porque tiveram um NORTE claro. O ebook é esse norte.';
+                improvements = [
+                    { titulo: '💭 Seu Sentimento', texto: 'Esperança misturada com medo. Querendo mas com dúvida.' },
+                    { titulo: '🔑 A Chave', texto: 'Conhecimento. Quando você SABE como, o medo diminui.' },
+                    { titulo: '🎯 Seu Próximo Passo', texto: 'Tenha um plano. Um plano muda tudo.' }
+                ];
+            } else {
+                title = '🌙 VOCÊ ESTÁ DORMINDO';
+                lossMessage = '📌 Você merece viver uma vida melhor. Comece a acordar.';
+                emotionalMessage = '<strong>Verdade incômoda:</strong><br>Você não está onde está porque não teve oportunidade.<br>Você está onde está porque nunca VIU as oportunidades.<br><br>O ebook vai mudar isso. Vai ABRIR seus olhos.';
+                reality = 'As pessoas que mais mudam de vida são as que dormiam. Porque quando acordam, veem um MUNDO completamente diferente. O ebook é o despertador.';
+                improvements = [
+                    { titulo: '😴 Estado Atual', texto: 'Você está dormindo. Sem ver as oportunidades ao seu redor.' },
+                    { titulo: '👁️ Despertar', texto: 'Ver que o mundo é muito maior e mais possível do que você pensa.' },
+                    { titulo: '🚀 Transformação', texto: 'De dormindo para acordado. Do vague para o claro. Do sonho para a ação.' }
+                ];
+            }
+
+            document.getElementById('lossWarning').innerHTML = lossMessage;
+            document.getElementById('emotionalMessage').innerHTML = emotionalMessage;
+            
+            const realityDiv = document.getElementById('realityCheck');
+            realityDiv.innerHTML = `<h3>🎬 A REALIDADE QUE NINGUÉM FALA:</h3><p>${reality}</p>`;
+
+            const improvementsList = document.getElementById('improvementsList');
+            improvementsList.innerHTML = '';
+
+            improvements.forEach(imp => {
+                const div = document.createElement('div');
+                div.className = 'improvement-item';
+                div.innerHTML = `<strong>${imp.titulo}</strong><p>${imp.texto}</p>`;
+                improvementsList.appendChild(div);
+            });
+        }
+
+        function abrirEbook() {
+            window.open('https://www.youtube.com/watch?v=fo7WVVpdaAs', '_blank');
+        }
+
+        function restartQuiz() {
+            scores = {
+                q1: 0, q2: 0, q3: 0, q4: 0, q5: 0,
+                q6: 0, q7: 0, q8: 0, q9: 0, q10: 0
+            };
+            currentQuestion = 1;
+            
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('resultContainer').classList.remove('active');
+            
+            document.querySelectorAll('.quiz-section').forEach(q => q.classList.remove('active'));
+            document.getElementById('q1').classList.add('active');
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        updateProgress();
+        updateButtons();
+    </script>
+</body>
+</html>
